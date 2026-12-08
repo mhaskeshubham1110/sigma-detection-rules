@@ -1,0 +1,32 @@
+title: Suspicious Process Access to LSASS
+id: e4a9d7b2-6c18-4e53-a0f4-7b2c9d1e5a38
+status: experimental
+description: Detects processes opening LSASS with access rights commonly used by credential-dumping tools. Requires Sysmon Event ID 10 (process access) or equivalent telemetry.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: Shubham Mhaske
+date: 2026/12/08
+tags:
+    - attack.credential_access
+    - attack.t1003.001
+logsource:
+    category: process_access
+    product: windows
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess|contains:
+            - '0x1010'
+            - '0x1410'
+            - '0x1438'
+            - '0x143a'
+            - '0x1fffff'
+    filter_system:
+        SourceImage|startswith:
+            - 'C:\Windows\System32\'
+            - 'C:\ProgramData\Microsoft\Windows Defender\'
+    condition: selection and not filter_system
+falsepositives:
+    - Security and EDR products that read LSASS; add them to the filter after confirming they are legitimate
+    - The System32 filter is broad on purpose to cut noise, so tune it to your environment
+level: medium
