@@ -1,0 +1,24 @@
+title: Scheduled Task Created via Schtasks
+id: a7d2e4f9-5b13-4c68-8e0a-91f3b6c2d7a4
+status: experimental
+description: Detects creation of a scheduled task with schtasks.exe, a common persistence and execution method.
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: Shubham Mhaske
+date: 2026/12/08
+tags:
+    - attack.persistence
+    - attack.execution
+    - attack.t1053.005
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith: '\schtasks.exe'
+        CommandLine|contains: ' /create '
+    condition: selection
+falsepositives:
+    - Software installers and IT management tools that create scheduled tasks
+    - Administrators setting up maintenance jobs
+level: low
